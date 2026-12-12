@@ -1,0 +1,16 @@
+.{
+    .name = .zlstack_cli,
+    .version = "0.2.0",
+    .fingerprint = 0x347fd43c5cc84b39,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{
+        .zlstack_abi = .{
+            .path = "../zlstack-abi",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
