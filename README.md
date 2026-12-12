@@ -1,13 +1,11 @@
 # zlstack-cli
 
-[![Zig](https://img.shields.io/badge/Zig-0.16.0--dev-orange)](https://ziglang.org/)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-
 > **完整文档**：[docs/INDEX.md](docs/INDEX.md) — 架构设计、子命令参考、JSON/退出码契约、
 > 真实输出样例、故障排查、开发指南与环境变量全表。
 
 > 状态：CURRENT（2026-12-11 源码核查）。`src/` 47 个 `.zig`、14,784 行；顶层测试 177 项命名
-> + 2 项匿名（静态声明数）；`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条；Wiki 17 页。
+>
+> - 2 项匿名（静态声明数）；`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条；Wiki 17 页。
 
 **zlstack-cli** 是 [zlstack](../zlstack) 用户态网络栈的命令行运维与诊断工具。它通过管理 UDS（Unix Domain Socket）连接常驻运行的 `zlstackd`，以文本与 JSON 两种形式读取数据面遥测（吞吐、时延分位数、丢包归因、容量、套接字表），补充 `ip` / `ss` / `ethtool` 等内核视角工具无法观测的用户态数据面结构。
 
@@ -69,77 +67,77 @@ zlstack-cli [全局选项] <子命令> [参数...]
 
 全局选项：
 
-| 选项 | 说明 |
-|------|------|
-| `-s, --sock <path>` | 指定管理 UDS 套接字路径。**显式指定时严格使用该路径**（不可达即报错，绝不回退，避免连到错误实例输出错数据）；未指定时只用 `abi.contract.paths.mgmt` 一个默认路径，连上后还需 `show info` 中的 `MgmtSchema`/`Kernel`/`Pid` 任一键确认确为管理面，否则判不可达（rc=2）；不再探测 `/tmp/zlstack.sock` 等候选路径 |
-| `-j, --json` | 以 `zlstack.cli/v1` 结构化 JSON 信封输出（带 `command`/`ts_ms`/`sample_mode`/`instance`/`data`）；`instance` 携带 `sock`/`pid`/`kernel`/`backend`/`zero_copy` 实例身份；数据源不可达时 `data` 为显式 `{"status":"daemon_unreachable",...}` |
-| `--pretty` | 配合 `-j` 输出缩进美化 JSON |
-| `--color <auto\|always\|never>` / `--no-color` | 颜色策略，默认 `auto`（遵循 `NO_COLOR` / `CLICOLOR_FORCE` / `TERM=dumb`） |
-| `--ascii` | 面向非 UTF-8 终端 / 日志采集。转码只发生在**输出唯一出口**（`src/output.zig`），渲染逻辑与列宽计算不受影响：状态与绘制符号 `→ ↓ ✓ ✗ ⚠ ━ │ ├ └ ─ █ ░ Δ` 分别写成 ``-> v OK X ! = | + ` - # - D``，中文标签逐字节原样保留；进度条另在绘制处切到 `#`/`-`（填充/空白） |
-| `--watch <seconds>` | 持续监控模式（支持全部子命令） |
-| `--count <N>` | 配合 `--watch`，最多刷新 N 轮后退出；单独使用判为用法错误 4 |
-| `--watch-diff` | 配合 `--watch` **且** `-j`：首轮输出全量快照建基线，次轮起只列相对上一轮变化的字段（含 Δ 与每秒速率、新增/消失字段），丢包类计数器增长会显式告警。缺 `--watch` 或缺 `-j` 都判为用法错误 4（文本表无法逐字段比对） |
-| `--timeout <ms>` | UDS 命令超时（默认 5000ms，非法值即报错） |
-| `--output <file>` | 重定向到文件（自动移除 ANSI 颜色码）。**默认拒绝截断已存在的非空文件**（等价 shell `noclobber`），需配 `--force`；被拒时退出码 4 |
-| `--force` / `-f` | 允许 `--output` 覆盖已存在的非空文件（防误删上一轮采样） |
-| `--pager` / `--no-pager` | 文本输出经 `$PAGER`（默认 `less -R`）分页；JSON / 非 TTY / 重定向时自动忽略 |
-| `--raw` | 直接输出 daemon 原始响应（按 `COMMANDS` 表的 `raw` 映射，如 `--raw nic` → `show flow`、`--raw latency` → `show prometheus`） |
-| `--limit <n>` | **仅 `ss`**：排序后只保留前 N 行（CLI 侧过滤，daemon 不下推条件）。用于其他子命令判为用法错误 4，不静默忽略 |
-| `--state <state>` | **仅 `ss`**：按套接字状态过滤（如 `ESTAB` / `CLOSE_WAIT` / `LISTEN`） |
-| `--sort <key>` | **仅 `ss`**：排序键，白名单 `recvq \| sendq \| port \| state`；未知键当场报错（退化成原序会被读成「已按积压排序」） |
-| `--latency-file <path>` | `latency` 的**离线兜底**采样文件（默认 `/tmp/zlstack_latency.json`，由 daemon `trace.zig:writeLatencyJson` 落盘）。实时直方图可得时完全不读它；不可得时才作为兜底来源，并在输出里标明来源与「实时直方图为何不可得」的成因码 |
-| `-h, --help` | 显示帮助信息 |
-| `-v, --version` | 显示工具与 ABI 版本 |
+| 选项                                           | 说明                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `-s, --sock <path>`                            | 指定管理 UDS 套接字路径。**显式指定时严格使用该路径**（不可达即报错，绝不回退，避免连到错误实例输出错数据）；未指定时只用 `abi.contract.paths.mgmt` 一个默认路径，连上后还需 `show info` 中的 `MgmtSchema`/`Kernel`/`Pid` 任一键确认确为管理面，否则判不可达（rc=2）；不再探测 `/tmp/zlstack.sock` 等候选路径 |
+| `-j, --json`                                   | 以 `zlstack.cli/v1` 结构化 JSON 信封输出（带 `command`/`ts_ms`/`sample_mode`/`instance`/`data`）；`instance` 携带 `sock`/`pid`/`kernel`/`backend`/`zero_copy` 实例身份；数据源不可达时 `data` 为显式 `{"status":"daemon_unreachable",...}`                                                                    |
+| `--pretty`                                     | 配合 `-j` 输出缩进美化 JSON                                                                                                                                                                                                                                                                                   |
+| `--color <auto\|always\|never>` / `--no-color` | 颜色策略，默认 `auto`（遵循 `NO_COLOR` / `CLICOLOR_FORCE` / `TERM=dumb`）                                                                                                                                                                                                                                     |
+| `--ascii`                                      | 面向非 UTF-8 终端 / 日志采集。转码只发生在**输出唯一出口**（`src/output.zig`），渲染逻辑与列宽计算不受影响：状态与绘制符号 `→ ↓ ✓ ✗ ⚠ ━ │ ├ └ ─ █ ░ Δ` 分别写成 ``-> v OK X ! =                                                                                                                               | + `- # - D``，中文标签逐字节原样保留；进度条另在绘制处切到`#`/`-`（填充/空白） |
+| `--watch <seconds>`                            | 持续监控模式（支持全部子命令）                                                                                                                                                                                                                                                                                |
+| `--count <N>`                                  | 配合 `--watch`，最多刷新 N 轮后退出；单独使用判为用法错误 4                                                                                                                                                                                                                                                   |
+| `--watch-diff`                                 | 配合 `--watch` **且** `-j`：首轮输出全量快照建基线，次轮起只列相对上一轮变化的字段（含 Δ 与每秒速率、新增/消失字段），丢包类计数器增长会显式告警。缺 `--watch` 或缺 `-j` 都判为用法错误 4（文本表无法逐字段比对）                                                                                             |
+| `--timeout <ms>`                               | UDS 命令超时（默认 5000ms，非法值即报错）                                                                                                                                                                                                                                                                     |
+| `--output <file>`                              | 重定向到文件（自动移除 ANSI 颜色码）。**默认拒绝截断已存在的非空文件**（等价 shell `noclobber`），需配 `--force`；被拒时退出码 4                                                                                                                                                                              |
+| `--force` / `-f`                               | 允许 `--output` 覆盖已存在的非空文件（防误删上一轮采样）                                                                                                                                                                                                                                                      |
+| `--pager` / `--no-pager`                       | 文本输出经 `$PAGER`（默认 `less -R`）分页；JSON / 非 TTY / 重定向时自动忽略                                                                                                                                                                                                                                   |
+| `--raw`                                        | 直接输出 daemon 原始响应（按 `COMMANDS` 表的 `raw` 映射，如 `--raw nic` → `show flow`、`--raw latency` → `show prometheus`）                                                                                                                                                                                  |
+| `--limit <n>`                                  | **仅 `ss`**：排序后只保留前 N 行（CLI 侧过滤，daemon 不下推条件）。用于其他子命令判为用法错误 4，不静默忽略                                                                                                                                                                                                   |
+| `--state <state>`                              | **仅 `ss`**：按套接字状态过滤（如 `ESTAB` / `CLOSE_WAIT` / `LISTEN`）                                                                                                                                                                                                                                         |
+| `--sort <key>`                                 | **仅 `ss`**：排序键，白名单 `recvq \| sendq \| port \| state`；未知键当场报错（退化成原序会被读成「已按积压排序」）                                                                                                                                                                                           |
+| `--latency-file <path>`                        | `latency` 的**离线兜底**采样文件（默认 `/tmp/zlstack_latency.json`，由 daemon `trace.zig:writeLatencyJson` 落盘）。实时直方图可得时完全不读它；不可得时才作为兜底来源，并在输出里标明来源与「实时直方图为何不可得」的成因码                                                                                   |
+| `-h, --help`                                   | 显示帮助信息                                                                                                                                                                                                                                                                                                  |
+| `-v, --version`                                | 显示工具与 ABI 版本                                                                                                                                                                                                                                                                                           |
 
 退出码：
 
-| 码 | 含义 |
-|----|------|
-| `0` | 成功（全部遥测查询成功） |
-| `2` | 数据源不可用：显式 `-s` 路径连不上，**或 daemon 可达但本次全部查询被拒/未就绪**（后者 `-j` 的 `data.status` 仍为 `daemon_unreachable`，由 `reason` 区分成因） |
-| `3` | 部分视图降级（数据源/子命令缺失，输出已标注不可信，绝不会渲染为健康零值） |
+| 码  | 含义                                                                                                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `0` | 成功（全部遥测查询成功）                                                                                                                                                             |
+| `2` | 数据源不可用：显式 `-s` 路径连不上，**或 daemon 可达但本次全部查询被拒/未就绪**（后者 `-j` 的 `data.status` 仍为 `daemon_unreachable`，由 `reason` 区分成因）                        |
+| `3` | 部分视图降级（数据源/子命令缺失，输出已标注不可信，绝不会渲染为健康零值）                                                                                                            |
 | `4` | 用法错误（未知参数、缺值、非法取值、`--count`/`--watch-diff` 未配 `--watch`、`--limit/--state/--sort` 用于非 `ss`、`stats` 的未知子参数、`--output` 目标是非空文件且未加 `--force`） |
 
 ### 机读错误口径（`reason` 词汇表）
 
 降级/不可达时 `data` 不是空对象，而是带枚举码的错误信封，脚本按码分支、不要解析中文文案：
 
-| 出处 | 字段 | 取值 | 含义 |
-|------|------|------|------|
-| 各视图 `-j`（数据源不可用） | `data.status` | `daemon_unreachable` | 常量，兼容既有消费方 |
-| 同上 | `data.reason` | `io_error` | 连不上或 IO 失败（含超时） |
-| | | `daemon_runtime_not_initialized` | `zlstackd` 已起但第一个 App 尚未注册（该窗口内多数 `show` 无数据，**不是数据为 0**） |
-| | | `unknown_command` | daemon 不承认该命令（旧 daemon / 命令漂移） |
-| | | `empty_response` | 可达但这条命令回空 |
-| 同上 | `data.errno` / `not_ready_queries` / `unknown_command_queries` | 整数 | 失败计数与 errno，用于区分「全挂」与「个别子命令挂」 |
-| `latency -j`（实时分位数不可得） | `data.reason` | `source_unreachable` | `show prometheus` 问不到 |
-| | | `daemon_runtime_not_initialized` | runtime 未就绪，导出里只有占位行 |
-| | | `latency_histogram_disabled` | daemon 侧 trace SHM 未初始化，直方图不聚合 |
-| | | `no_latency_metrics` | 导出里没有带标签的 latency 指标（daemon 版本早于该导出，而业务计数器已有值） |
-| | | `no_latency_samples` | 没有带标签的 latency 指标且业务侧也无调用量（可能确实没流量） |
-| `latency -j`（走离线兜底时） | `data.realtime_reason` / `realtime_reason_detail` | 同上码 + 人读说明（`source_unreachable` 时带 errno 文案） | 兜底快照必须同时交代实时来源为何不可得，否则 `count=0` 会被读成「全链路 0 延迟」 |
+| 出处                             | 字段                                                           | 取值                                                      | 含义                                                                                 |
+| -------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 各视图 `-j`（数据源不可用）      | `data.status`                                                  | `daemon_unreachable`                                      | 常量，兼容既有消费方                                                                 |
+| 同上                             | `data.reason`                                                  | `io_error`                                                | 连不上或 IO 失败（含超时）                                                           |
+|                                  |                                                                | `daemon_runtime_not_initialized`                          | `zlstackd` 已起但第一个 App 尚未注册（该窗口内多数 `show` 无数据，**不是数据为 0**） |
+|                                  |                                                                | `unknown_command`                                         | daemon 不承认该命令（旧 daemon / 命令漂移）                                          |
+|                                  |                                                                | `empty_response`                                          | 可达但这条命令回空                                                                   |
+| 同上                             | `data.errno` / `not_ready_queries` / `unknown_command_queries` | 整数                                                      | 失败计数与 errno，用于区分「全挂」与「个别子命令挂」                                 |
+| `latency -j`（实时分位数不可得） | `data.reason`                                                  | `source_unreachable`                                      | `show prometheus` 问不到                                                             |
+|                                  |                                                                | `daemon_runtime_not_initialized`                          | runtime 未就绪，导出里只有占位行                                                     |
+|                                  |                                                                | `latency_histogram_disabled`                              | daemon 侧 trace SHM 未初始化，直方图不聚合                                           |
+|                                  |                                                                | `no_latency_metrics`                                      | 导出里没有带标签的 latency 指标（daemon 版本早于该导出，而业务计数器已有值）         |
+|                                  |                                                                | `no_latency_samples`                                      | 没有带标签的 latency 指标且业务侧也无调用量（可能确实没流量）                        |
+| `latency -j`（走离线兜底时）     | `data.realtime_reason` / `realtime_reason_detail`              | 同上码 + 人读说明（`source_unreachable` 时带 errno 文案） | 兜底快照必须同时交代实时来源为何不可得，否则 `count=0` 会被读成「全链路 0 延迟」     |
 
 ### 不可达成因（errno 文案）
 
 「不可达」必须说清为什么不可达——下面四类的处置方向相反，笼统一句会把人推向「重启 daemon」：
 
-| errno | 含义 | 该做什么 |
-|-------|------|----------|
-| `2` ENOENT | 套接字文件不存在 | daemon 未启动，或 `-s` 与 daemon 配置的路径不一致 |
-| `111` ECONNREFUSED | **文件在但无人监听** | 最常见于测试套件重跑后留下的孤儿 socket 文件：`zlstackd` 本体往往还活着（对比 `ss -xlnp` 里监听项的 inode 与 `stat -c %i <path>` 的 inode）。用 `-s` 指到真实路径，不要先重启 |
-| `13` EACCES | 权限不足 | 需 root 或加入对应用户组 |
-| `110` ETIMEDOUT / `11` EAGAIN | 读回超时 | 先 `--timeout 15000` 复测排除慢响应，再判 daemon 卡死 |
+| errno                         | 含义                 | 该做什么                                                                                                                                                                      |
+| ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2` ENOENT                    | 套接字文件不存在     | daemon 未启动，或 `-s` 与 daemon 配置的路径不一致                                                                                                                             |
+| `111` ECONNREFUSED            | **文件在但无人监听** | 最常见于测试套件重跑后留下的孤儿 socket 文件：`zlstackd` 本体往往还活着（对比 `ss -xlnp` 里监听项的 inode 与 `stat -c %i <path>` 的 inode）。用 `-s` 指到真实路径，不要先重启 |
+| `13` EACCES                   | 权限不足             | 需 root 或加入对应用户组                                                                                                                                                      |
+| `110` ETIMEDOUT / `11` EAGAIN | 读回超时             | 先 `--timeout 15000` 复测排除慢响应，再判 daemon 卡死                                                                                                                         |
 
 分类不止 errno：daemon **可达但问不到**这条命令时 errno 是 0（旧版本 daemon 没有该导出、
 或 runtime 尚未初始化），只看 errno 会印出「无错误（errno=0）」这种自相矛盾的文案。成因统一由
 `common.classifyUnreachable` 判定（优先级从上到下），`-j` 信封的 `reason` 字段与人读文案同源：
 
-| 成因 | 机读 `reason` | 该做什么 |
-|------|---------------|----------|
-| daemon 回未就绪横幅 | `daemon_runtime_not_initialized` | 进程活着、第一个 App 尚未注册：等应用拉起后重试，别重启 daemon |
-| daemon 不承认这条命令 | `unknown_command` | 多为 daemon 早于该导出（版本落后于 CLI）：升级 daemon |
-| 连接层失败 | `io_error` | 回看上面 errno 表 |
-| daemon 可达但这条命令回空 | `empty_response` | 该命令在当前 daemon 上无内容，不当成「已死」 |
+| 成因                      | 机读 `reason`                    | 该做什么                                                       |
+| ------------------------- | -------------------------------- | -------------------------------------------------------------- |
+| daemon 回未就绪横幅       | `daemon_runtime_not_initialized` | 进程活着、第一个 App 尚未注册：等应用拉起后重试，别重启 daemon |
+| daemon 不承认这条命令     | `unknown_command`                | 多为 daemon 早于该导出（版本落后于 CLI）：升级 daemon          |
+| 连接层失败                | `io_error`                       | 回看上面 errno 表                                              |
+| daemon 可达但这条命令回空 | `empty_response`                 | 该命令在当前 daemon 上无内容，不当成「已死」                   |
 
 > errno 只反映**最后一次** UDS 操作，因此 `latency` 对 `show prometheus` 取查询前后的健康度
 > 差值来归因，避免把入口身份探测（`show info` / `version`）的失败算到这一次查询头上。
@@ -150,30 +148,30 @@ zlstack-cli [全局选项] <子命令> [参数...]
 
 子命令：
 
-| 子命令 | 分类视图 | 数据来源（UDS show 命令） |
-|--------|----------|---------------------------|
-| `top` | 全景综合看板（全局拓扑 / 吞吐 / RSS / 时延 / 零丢包 / 饥饿违例 / 瓶颈） | `info`, `listeners`, `stats`, `queue`, `batch`, `drop`, `pipeline`, `capacity`, `tx`, `stage`, `prometheus`（11 源，部分失败走 rc=3） |
-| `flow`, `nic` | 网卡物理吞吐与 AF_XDP 环槽位水线、自适应批处理、轮询唤醒画像 | 文本：`stats`, `queue`, `batch`, `wakeup`, `drop`；`-j`：`flow-json`, `queue-json`, `batch-json`, `wakeup-json` |
-| `latency` | 微秒级端到端时延分位数（P50/P90/P99/P99.9/MAX） | **`show prometheus` 的 `zlstack_latency_*{{stage=".."}}` 直方图导出**——这是逐阶段分位数的唯一实时出处（daemon `mgmt_writer.writePrometheusText`）；`show stage-json` 只作成因判据（它永不含分位数）；两者都拿不到时才回退离线文件 `/tmp/zlstack_latency.json`。阶段集 = daemon `trace.zig` 的 15 个 `Stage`；`count=0` 的阶段不导出 |
-| `pipeline` | 无锁 SPSC 共享内存流水线与 Shard 物理多队列分流均衡 | `pipeline`, `/var/run/zlstack/app-runtime` |
-| `tx` | TX 发送引擎、类型化描述符吞吐、零拷贝内存消除分析 | `tx` |
-| `drop` | 全链路丢包精确归因诊断树（驱动 / 校验 / 溢出 / 路由四层） | `drop`, `pipeline` |
-| `capacity` | 8 级流水线容量利用率与首要瓶颈分析 | `capacity` |
-| `ss` | 用户态监听端口与活跃套接字状态表（支持 `--limit`/`--state`/`--sort`，过滤命中 0 行会显式说明） | `listeners`, `sockets` |
-| `workers`, `sw` | Worker/Shard 分流均衡透视（偏斜与空转判定） | `workers` |
-| `io-plane` | IO 平面装配状态（队列 owner / flow-listener 路由 / `failure_reason`） | `io-plane` |
-| `stats`, `metrics` | Prometheus OpenMetrics 标准时序导出。子参数：`--verify-shm`（与 `stats.bin` 共享内存交叉对账）、`--drift-tolerance <pct>`（偏差容差，默认 1.00%，不可解析/负值时告警并按默认值走）；未知子参数判用法错误 4 | `prometheus` |
-| `all` | 一键全量深度健康巡检（自动遍历全部分类视图输出巡检报告） | 上述全部 |
-| `mirror` | 控制零拷贝报文镜像抓包（TAP 注入 / PCAP 滚动转储） | `mirror` 控制协议 |
-| `diag-latency` / `diag-drop` / `diag-capacity` | 场景化一键联合诊断工作流（latency→pipeline→tx / drop→ss→capacity / capacity→pipeline→nic） | 上述相关视图 |
-| `conn-stats` | 连接生命周期统计（alloc/close/destroy/live） | `pipeline` |
-| `ring-depth` | 环形缓冲区深度全景（硬件环 + SPSC lane + 背压判定） | `queue` |
-| `bpf-state` | BPF/XDP map 挂载状态（`xdp_ports` / `xsks_map`） | `info` |
-| `cc-stats` | 拥塞控制与 TX 引擎统计（ring 背压 / UMEM 水位仲裁） | `tx` |
-| `dump-parse <file>` | 解析离线崩溃飞行记录仪黑匣子快照；支持 `--filter`/`--conn`/`--since`/`--until`/`--last`/`--limit`，并对「输出截断 / 尾部残片 / 读取上限」显式告警 | 离线文件解析 |
-| `doctor` | 环境与连通性自检（UDS 可达性、daemon 身份、`stats.bin` 版本头、延迟采样文件） | 本地 + `show info` |
-| `sysctl [list\|get\|set]` | 读取或动态调整 daemon 运行时参数；`runtime` 类可热改，`restart_required` 类需重启后生效 | `sysctl list` / `sysctl get` / `sysctl set` |
-| `completion [bash\|zsh\|fish]` | 输出对应 shell 的自动补全脚本 | 无（纯客户端） |
+| 子命令                                         | 分类视图                                                                                                                                                                                                   | 数据来源（UDS show 命令）                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `top`                                          | 全景综合看板（全局拓扑 / 吞吐 / RSS / 时延 / 零丢包 / 饥饿违例 / 瓶颈）                                                                                                                                    | `info`, `listeners`, `stats`, `queue`, `batch`, `drop`, `pipeline`, `capacity`, `tx`, `stage`, `prometheus`（11 源，部分失败走 rc=3）                                                                                                                                                                                               |
+| `flow`, `nic`                                  | 网卡物理吞吐与 AF_XDP 环槽位水线、自适应批处理、轮询唤醒画像                                                                                                                                               | 文本：`stats`, `queue`, `batch`, `wakeup`, `drop`；`-j`：`flow-json`, `queue-json`, `batch-json`, `wakeup-json`                                                                                                                                                                                                                     |
+| `latency`                                      | 微秒级端到端时延分位数（P50/P90/P99/P99.9/MAX）                                                                                                                                                            | **`show prometheus` 的 `zlstack_latency_*{{stage=".."}}` 直方图导出**——这是逐阶段分位数的唯一实时出处（daemon `mgmt_writer.writePrometheusText`）；`show stage-json` 只作成因判据（它永不含分位数）；两者都拿不到时才回退离线文件 `/tmp/zlstack_latency.json`。阶段集 = daemon `trace.zig` 的 15 个 `Stage`；`count=0` 的阶段不导出 |
+| `pipeline`                                     | 无锁 SPSC 共享内存流水线与 Shard 物理多队列分流均衡                                                                                                                                                        | `pipeline`, `/var/run/zlstack/app-runtime`                                                                                                                                                                                                                                                                                          |
+| `tx`                                           | TX 发送引擎、类型化描述符吞吐、零拷贝内存消除分析                                                                                                                                                          | `tx`                                                                                                                                                                                                                                                                                                                                |
+| `drop`                                         | 全链路丢包精确归因诊断树（驱动 / 校验 / 溢出 / 路由四层）                                                                                                                                                  | `drop`, `pipeline`                                                                                                                                                                                                                                                                                                                  |
+| `capacity`                                     | 8 级流水线容量利用率与首要瓶颈分析                                                                                                                                                                         | `capacity`                                                                                                                                                                                                                                                                                                                          |
+| `ss`                                           | 用户态监听端口与活跃套接字状态表（支持 `--limit`/`--state`/`--sort`，过滤命中 0 行会显式说明）                                                                                                             | `listeners`, `sockets`                                                                                                                                                                                                                                                                                                              |
+| `workers`, `sw`                                | Worker/Shard 分流均衡透视（偏斜与空转判定）                                                                                                                                                                | `workers`                                                                                                                                                                                                                                                                                                                           |
+| `io-plane`                                     | IO 平面装配状态（队列 owner / flow-listener 路由 / `failure_reason`）                                                                                                                                      | `io-plane`                                                                                                                                                                                                                                                                                                                          |
+| `stats`, `metrics`                             | Prometheus OpenMetrics 标准时序导出。子参数：`--verify-shm`（与 `stats.bin` 共享内存交叉对账）、`--drift-tolerance <pct>`（偏差容差，默认 1.00%，不可解析/负值时告警并按默认值走）；未知子参数判用法错误 4 | `prometheus`                                                                                                                                                                                                                                                                                                                        |
+| `all`                                          | 一键全量深度健康巡检（自动遍历全部分类视图输出巡检报告）                                                                                                                                                   | 上述全部                                                                                                                                                                                                                                                                                                                            |
+| `mirror`                                       | 控制零拷贝报文镜像抓包（TAP 注入 / PCAP 滚动转储）                                                                                                                                                         | `mirror` 控制协议                                                                                                                                                                                                                                                                                                                   |
+| `diag-latency` / `diag-drop` / `diag-capacity` | 场景化一键联合诊断工作流（latency→pipeline→tx / drop→ss→capacity / capacity→pipeline→nic）                                                                                                                 | 上述相关视图                                                                                                                                                                                                                                                                                                                        |
+| `conn-stats`                                   | 连接生命周期统计（alloc/close/destroy/live）                                                                                                                                                               | `pipeline`                                                                                                                                                                                                                                                                                                                          |
+| `ring-depth`                                   | 环形缓冲区深度全景（硬件环 + SPSC lane + 背压判定）                                                                                                                                                        | `queue`                                                                                                                                                                                                                                                                                                                             |
+| `bpf-state`                                    | BPF/XDP map 挂载状态（`xdp_ports` / `xsks_map`）                                                                                                                                                           | `info`                                                                                                                                                                                                                                                                                                                              |
+| `cc-stats`                                     | 拥塞控制与 TX 引擎统计（ring 背压 / UMEM 水位仲裁）                                                                                                                                                        | `tx`                                                                                                                                                                                                                                                                                                                                |
+| `dump-parse <file>`                            | 解析离线崩溃飞行记录仪黑匣子快照；支持 `--filter`/`--conn`/`--since`/`--until`/`--last`/`--limit`，并对「输出截断 / 尾部残片 / 读取上限」显式告警                                                          | 离线文件解析                                                                                                                                                                                                                                                                                                                        |
+| `doctor`                                       | 环境与连通性自检（UDS 可达性、daemon 身份、`stats.bin` 版本头、延迟采样文件）                                                                                                                              | 本地 + `show info`                                                                                                                                                                                                                                                                                                                  |
+| `sysctl [list\|get\|set]`                      | 读取或动态调整 daemon 运行时参数；`runtime` 类可热改，`restart_required` 类需重启后生效                                                                                                                    | `sysctl list` / `sysctl get` / `sysctl set`                                                                                                                                                                                                                                                                                         |
+| `completion [bash\|zsh\|fish]`                 | 输出对应 shell 的自动补全脚本                                                                                                                                                                              | 无（纯客户端）                                                                                                                                                                                                                                                                                                                      |
 
 ### 示例
 
@@ -242,11 +240,11 @@ log set-level err|warn|info|debug
 
 改代码只需要记住这三条，CI 与本仓 `zlstack/scripts/gate/ci_gate.sh` 都跑同一份：
 
-| 入口 | 覆盖什么 | 何时跑 |
-|------|---------|--------|
-| `zig build test` | 单测 + 渲染 golden（`conn-stats`/`workers` 逐行锁定，`nic` 健康/单源降级/全源不可达三态锁定）+ 全视图文本/JSON 冒烟 + client↔UDS 替身契约 | 每次改动 |
-| `zig build` | 可执行文件实例化：视图格式串的 comptime 错误只在这里暴露（`zig build test` 不编译未被 test 引用的函数）| 每次改动 |
-| `./scripts/cli_e2e_mock.sh` | 真实进程 + 真实 UDS：退出码 0/2/3/4（不可达汇总行必须带 errno 成因）、JSON 信封 7 键、旧 daemon 降级、**daemon 回非 JSON 文本但不说 Unknown**（`EXPECT_TEXT_REPLY`：单源 `-j` 不得原样拼接）、单源失效点名与 n/a 不伪造（`MOCK_FAIL_CMDS`）、**daemon 可达但 runtime 未就绪**（`MOCK_NOT_READY`：伪健康拦截、prometheus 占位行、`latency` 递成因码而不是给一表 0）、**daemon 不认 `show prometheus`**（`EXPECT_NO_PROM`：连接层 errno=0 时成因取自回复分类，不得印出「无错误（errno=0）」）、**逐视图 *-json 与 daemon 形态同形**（tx/pipeline/capacity/drop/flow/batch/wakeup 曾统一回 `{"mock":true}`：diag-latency/diag-capacity 的解析路径因此恒为 null，一串 n/a + INDETERMINATE 被固化成正常输出）、选项作用域裁决、ss 过滤计数、USAGE/补全/README 三者选项面同源（README 漏记一个选项就红）、`--watch-diff` 基线与增量（`MOCK_STEP`）、`--output` 覆盖保护 | 改行为契约时 |
+| 入口                        | 覆盖什么                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 何时跑       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `zig build test`            | 单测 + 渲染 golden（`conn-stats`/`workers` 逐行锁定，`nic` 健康/单源降级/全源不可达三态锁定）+ 全视图文本/JSON 冒烟 + client↔UDS 替身契约                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 每次改动     |
+| `zig build`                 | 可执行文件实例化：视图格式串的 comptime 错误只在这里暴露（`zig build test` 不编译未被 test 引用的函数）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 每次改动     |
+| `./scripts/cli_e2e_mock.sh` | 真实进程 + 真实 UDS：退出码 0/2/3/4（不可达汇总行必须带 errno 成因）、JSON 信封 7 键、旧 daemon 降级、**daemon 回非 JSON 文本但不说 Unknown**（`EXPECT_TEXT_REPLY`：单源 `-j` 不得原样拼接）、单源失效点名与 n/a 不伪造（`MOCK_FAIL_CMDS`）、**daemon 可达但 runtime 未就绪**（`MOCK_NOT_READY`：伪健康拦截、prometheus 占位行、`latency` 递成因码而不是给一表 0）、**daemon 不认 `show prometheus`**（`EXPECT_NO_PROM`：连接层 errno=0 时成因取自回复分类，不得印出「无错误（errno=0）」）、**逐视图 \*-json 与 daemon 形态同形**（tx/pipeline/capacity/drop/flow/batch/wakeup 曾统一回 `{"mock":true}`：diag-latency/diag-capacity 的解析路径因此恒为 null，一串 n/a + INDETERMINATE 被固化成正常输出）、选项作用域裁决、ss 过滤计数、USAGE/补全/README 三者选项面同源（README 漏记一个选项就红）、`--watch-diff` 基线与增量（`MOCK_STEP`）、`--output` 覆盖保护 | 改行为契约时 |
 
 静态门禁脚本：
 
@@ -271,13 +269,6 @@ log set-level err|warn|info|debug
   的 mock 场景后才真红。
 - **不在 CLI 侧复写上游没人消费的字面量**。只锁本仓真正消费的契约（结构体 `@sizeOf`、stats.bin 文件头魔数）；
   否则上游重命名一个无引用的常量会把 CLI 门禁拖红。
-
-## 🤝 贡献
-
-欢迎贡献！请遵循 Zig 0.16 风格与现有模块划分：`main.zig` 入口分发与全局选项 / `client.zig` UDS 通信与 errno 归因 /
-`format.zig` + `output.zig` 渲染与输出通道 / `views/<子命令>.zig` 分类视图（共享层是 `views/common.zig`）/
-`tests/` 集成与渲染冒烟。跨仓的协议结构只在入口层取（`main.zig`/`dump_parser.zig` 里的 `abi.mgmt_proto`），
-视图层不直接依赖上游类型（它们只解析 `show *` 的文本/JSON）。
 
 ## 📄 许可证
 
