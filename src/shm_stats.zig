@@ -5,7 +5,7 @@
 //! 只会改其中一处，另一处**静默读出错值**。上游权威定义是 zlstack 侧写入方
 //! `src/observability/stats_reader.zig`（StatsFileHeader + StatsSnapshot）；
 //! CLI 不能跨仓 import，因此这里保留一份**带编译期布局断言**的镜像定义，
-//! 并由 `scripts/check_cli_daemon_key_contract.py` 做跨仓一致性门禁。
+//! 并由 `scripts/gate/check_cli_daemon_key_contract.py` 做跨仓一致性门禁。
 //!
 //! 本模块只做解析，不做 IO：解析是纯函数，可被单测直接覆盖。
 const std = @import("std");

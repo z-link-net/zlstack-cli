@@ -353,7 +353,7 @@ test "diag: diagnoseLatency 按容量定级，同一占用在不同容量下结�
     });
     try testing.expectEqual(DiagStatus.bottleneck, sat.status);
     try testing.expectEqualStrings("TX Completion Reclaim Starvation (NIC DMA / Completion Ring Backpressure)", sat.primary_bottleneck);
-    try testing.expectEqualStrings("scripts/collect_tx_bottleneck.sh", sat.next_command);
+    try testing.expectEqualStrings("scripts/diag/collect_tx_bottleneck.sh", sat.next_command);
 
     // 同样占用 1800，但容量 65536 ≈ 2.7% → 不再判饥饿
     const not_sat = diagnoseLatency(.{

@@ -36,7 +36,7 @@ zlstack      ──(管理 UDS 文本/JSON 遥测 + stats.bin 文件)──▶  
 
 ```bash
 cd ../zlstack
-python3 scripts/check_cli_daemon_key_contract.py \
+python3 scripts/gate/check_cli_daemon_key_contract.py \
     --cli-src ../zlstack-cli/src --daemon-src src \
     --allowlist scripts/cli_daemon_key_allowlist.txt
 ```
