@@ -142,7 +142,7 @@ zig build -Doptimize=ReleaseFast           # 性能对照
 | 脚本 | 检查 |
 |------|------|
 | `scripts/check_render_alias.py src` | 同一条 print 里复用格式化缓冲区 |
-| `zlstack/scripts/check_cli_daemon_key_contract.py` | CLI 解析键 vs daemon 输出键（strict/loose） |
+| `zlstack/scripts/gate/check_cli_daemon_key_contract.py` | CLI 解析键 vs daemon 输出键（strict/loose） |
 
 ## 7. 容器/CI 环境注意事项
 

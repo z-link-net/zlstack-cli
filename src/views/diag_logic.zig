@@ -162,7 +162,7 @@ pub fn diagnoseLatency(sig: LatencySignals) DiagResult {
     if (backlog_stalled or comp_level == .saturated) {
         r.status = .bottleneck;
         r.primary_bottleneck = "TX Completion Reclaim Starvation (NIC DMA / Completion Ring Backpressure)";
-        r.next_command = "scripts/collect_tx_bottleneck.sh";
+        r.next_command = "scripts/diag/collect_tx_bottleneck.sh";
         return r;
     }
     // 规则 2：SPSC 积压 —— 协议侧处理跟不上入队

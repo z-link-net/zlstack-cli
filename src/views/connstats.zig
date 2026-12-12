@@ -29,7 +29,7 @@ pub fn renderConnStats(allocator: std.mem.Allocator, sock_path: []const u8, is_j
     // accept_publish_via_connected / dispatch_* / rx_batch_* 全部是幽灵键：
     // 它们只存在于 daemon 内部结构体字段与 std.log 行里，管理面从不输出，
     // 读出来恒为 0 却被渲染成真实计数（健度判定也随之失真）。
-    // 跨仓键名差集门禁 scripts/check_cli_daemon_key_contract.py 会阻止此类回潮。
+    // 跨仓键名差集门禁 scripts/gate/check_cli_daemon_key_contract.py 会阻止此类回潮。
 
     // 1) 连接生命周期（真实键：conn_alloc / conn_established / conn_close / conn_destroy）
     const conn_alloc = format.parseKvIntOpt(pipe_str, "conn_alloc") orelse return invalidLifecycle(is_json, "conn_alloc");

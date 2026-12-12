@@ -240,7 +240,7 @@ log set-level err|warn|info|debug
 
 ## 🧪 验证入口
 
-改代码只需要记住这三条，CI 与本仓 `zlstack/scripts/ci_gate.sh` 都跑同一份：
+改代码只需要记住这三条，CI 与本仓 `zlstack/scripts/gate/ci_gate.sh` 都跑同一份：
 
 | 入口 | 覆盖什么 | 何时跑 |
 |------|---------|--------|
@@ -256,7 +256,7 @@ log set-level err|warn|info|debug
 - `scripts/mock_daemon.py` + `scripts/cli_e2e_mock.sh`——回放替身 daemon；键集与字段形态取自 zlstack 真实
   `mgmt_server`/`mgmt_writer` 输出，**不得在这里伪造 daemon 从不输出的键或形态**（写成表格形态会让
   容量/百分比分支从所有 mock 用例里消失），否则跨仓差集门禁会失真。
-- 跨仓契约（在 zlstack 仓跑）：`python3 ../zlstack/scripts/check_cli_daemon_key_contract.py`——CLI 解析的每个
+- 跨仓契约（在 zlstack 仓跑）：`python3 ../zlstack/scripts/gate/check_cli_daemon_key_contract.py`——CLI 解析的每个
   键必须在 daemon 侧有出处，并逐字段对账 `src/shm_stats.zig` 与 daemon 的 stats.bin 字节布局。
 
 写用例的纪律（踩过坑的三条）：
