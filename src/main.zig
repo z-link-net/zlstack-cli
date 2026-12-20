@@ -583,7 +583,7 @@ pub fn openOutputFile(path: []const u8, force: bool) bool {
     };
     // 先**不带 TRUNC** 打开，再对拿到的 fd 做 statx(AT_EMPTY_PATH)：
     // 覆盖保护的判定对象就是真正要写的那个 inode，天然消除预检/打开之间的竞态窗口。
-    const fd = std.os.linux.open(z.ptr, .{ .ACCMODE = .WRONLY, .CREAT = true }, 0o644);
+    const fd = std.os.linux.open(z.ptr, .{ .ACCMODE = .WRONLY, .CREAT = true, .NOFOLLOW = true }, 0o644);
     const e = std.os.linux.errno(fd);
     if (e != .SUCCESS) {
         client.setLastErrno(e);

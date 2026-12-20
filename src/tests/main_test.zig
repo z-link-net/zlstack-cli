@@ -535,6 +535,27 @@ test "main: --output 覆盖保护：非空常规文件默认拒绝，--force 才
     try testing.expectEqual(@as(usize, 0), after.len);
 }
 
+test "main: --output 拒绝符号链接目标且不修改链接指向文件" {
+    const testing = std.testing;
+    const target = "/tmp/zlstack_cli_output_symlink_target.txt";
+    const link = "/tmp/zlstack_cli_output_symlink_link.txt";
+    _ = std.os.linux.unlink(link);
+    _ = std.os.linux.unlink(target);
+    defer _ = std.os.linux.unlink(link);
+    defer _ = std.os.linux.unlink(target);
+    defer restoreStdoutFd();
+
+    try testing.expect(writeGuardTestFile(target, "keep\n"));
+    const rc = std.os.linux.symlink(target, link);
+    try testing.expectEqual(std.os.linux.E.SUCCESS, std.os.linux.errno(rc));
+
+    try testing.expect(!openOutputFile(link, true));
+    try testing.expectEqual(std.os.linux.E.LOOP, client.lastErrno());
+    const content = try readGuardTestFile(testing.allocator, target);
+    defer testing.allocator.free(content);
+    try testing.expectEqualStrings("keep\n", content);
+}
+
 test "main: --output 特殊目标不受覆盖保护影响（/dev/null）" {
     const testing = std.testing;
     defer restoreStdoutFd();
