@@ -256,7 +256,7 @@ const PIPELINE_FIXTURE =
     \\cq_completion=2590
 ;
 
-test "connstats: 从真实 pipeline 文本解析计数与派生量" {
+test "conn_stats: 从真实 pipeline 文本解析计数与派生量" {
     const testing = std.testing;
     try testing.expectEqual(@as(u64, 1200), format.parseKvInt(PIPELINE_FIXTURE, "conn_alloc"));
     try testing.expectEqual(@as(u64, 940), format.parseKvInt(PIPELINE_FIXTURE, "conn_destroy"));
@@ -277,7 +277,7 @@ test "connstats: 从真实 pipeline 文本解析计数与派生量" {
     try testing.expectEqual(@as(u64, 0), format.parseKvInt(PIPELINE_FIXTURE, "rx_batch_calls"));
 }
 
-test "connstats: 渲染契约 golden（完整数据通路：UDS 回放→解析→文本）" {
+test "conn_stats: 渲染契约 golden（完整数据通路：UDS 回放→解析→文本）" {
     const testing = std.testing;
     const uds = @import("../tests/uds_server.zig");
 
@@ -336,7 +336,7 @@ const CONN_GOLDEN =
     \\  [!] SHM 推送失败: 20 (SPSC ring 不可用/app 未就绪)
 ;
 
-test "connstats: JSON 信封契约（字段名与值对齐，幽灵键不得出现）" {
+test "conn_stats: JSON 信封契约（字段名与值对齐，幽灵键不得出现）" {
     const testing = std.testing;
     const uds = @import("../tests/uds_server.zig");
 
@@ -374,7 +374,7 @@ test "connstats: JSON 信封契约（字段名与值对齐，幽灵键不得出�
     try testing.expectEqual(@as(i64, 50), accept.object.get("pending_gap").?.integer);
 }
 
-test "connstats: 数据源不可达时 JSON 不得伪造零值" {
+test "conn_stats: 数据源不可达时 JSON 不得伪造零值" {
     const testing = std.testing;
     const allocator = std.heap.page_allocator;
     format.configureColor(.never, false);
@@ -388,7 +388,7 @@ test "connstats: 数据源不可达时 JSON 不得伪造零值" {
     try testing.expect(std.mem.indexOf(u8, got, "conn_lifecycle") == null);
 }
 
-test "connstats: 积压阈值来自 thresholds（env 可覆盖）" {
+test "conn_stats: 积压阈值来自 thresholds（env 可覆盖）" {
     const testing = std.testing;
     defer thresholds.current = .{};
 
@@ -403,7 +403,7 @@ test "connstats: 积压阈值来自 thresholds（env 可覆盖）" {
     try testing.expectEqual(thresholds.Level.ok, thresholds.countLevel(15_000, thresholds.current.conn_live_elevated, thresholds.current.conn_live_warn));
 }
 
-test "connstats: destroy ratio calculation" {
+test "conn_stats: destroy ratio calculation" {
     const testing = std.testing;
     const conn_alloc: u64 = 10000;
     const conn_destroy: u64 = 9500;
@@ -414,7 +414,7 @@ test "connstats: destroy ratio calculation" {
     try testing.expect(destroy_ratio > 94.9 and destroy_ratio < 95.1);
 }
 
-test "connstats: zero alloc edge case" {
+test "conn_stats: zero alloc edge case" {
     const testing = std.testing;
     const conn_alloc: u64 = 0;
     const conn_destroy: u64 = 0;

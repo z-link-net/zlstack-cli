@@ -340,7 +340,7 @@ fn healthStatus(h: CcHealth) []const u8 {
     return if (h.unhealthy) "unhealthy" else "healthy";
 }
 
-test "ccstats: parseLendTelemetry 只在 daemon 下发时可用" {
+test "cc_stats: parseLendTelemetry 只在 daemon 下发时可用" {
     const testing = std.testing;
 
     // 旧 daemon / 未启用借出池：不得臆造 available
@@ -367,7 +367,7 @@ test "ccstats: parseLendTelemetry 只在 daemon 下发时可用" {
     try testing.expectEqual(true, published.poolPressure());
 }
 
-test "ccstats: health uses real keys instead of fabricated hit ratio" {
+test "cc_stats: health uses real keys instead of fabricated hit ratio" {
     const testing = std.testing;
 
     const published = common.LendTelemetry{
@@ -449,7 +449,7 @@ test "ccstats: health uses real keys instead of fabricated hit ratio" {
     try testing.expectEqual(false, flap.unhealthy);
 }
 
-test "ccstats: tx buffer lifecycle ratio calculation" {
+test "cc_stats: tx buffer lifecycle ratio calculation" {
     const testing = std.testing;
     const tx_enqueue: u64 = 10000;
     const tx_complete: u64 = 9500;

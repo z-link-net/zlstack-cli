@@ -46,16 +46,16 @@
 | `capacity.zig` (81) | `capacity` | 8 级流水线容量利用率与首要瓶颈，解析 `show capacity-json` |
 | `ss.zig` (673) | `ss` | 监听端口 + 活跃套接字表（`listeners`+`sockets`）；`SsSelector`（limit/state/sort）在 CLI 侧过滤排序，daemon 不下推条件；**过滤命中 0 行显式说明**；`--sort` 键白名单在 main 层前置裁决 |
 | `workers.zig` (304) | `workers`/`sw` | 解析 `show workers` 文本表（SHARD/QUEUE/LOAD/RX_PKTS/TX_PKTS）；daemon 无 workers-json，`-j` 由本视图把同一张表结构化（键名固定，golden 逐行锁定）；解析失败的行直接丢弃，绝不把表头/半行当数据 |
-| `ioplane.zig` (230) | `io-plane` | `show io-plane` 文本表 + `-j` 时 `io-plane-json` 直通；回答"数据面装配起来没有"：queue 物理 owner、flow/listener 路由、`failure_reason` 非 none——历史缺陷是把"未装配"渲染成 0 值并通过（伪健康） |
+| `io_plane.zig` (230) | `io-plane` | `show io-plane` 文本表 + `-j` 时 `io-plane-json` 直通；回答"数据面装配起来没有"：queue 物理 owner、flow/listener 路由、`failure_reason` 非 none——历史缺陷是把"未装配"渲染成 0 值并通过（伪健康） |
 
 ### 增强诊断视图
 
 | 模块 | 子命令 | 要点 |
 |------|--------|------|
-| `connstats.zig` (425) | `conn-stats` | 连接生命周期（alloc/close/destroy/live），源 `show pipeline`；golden 逐行锁定（曾因同一条 print 复用格式化缓冲把 1200 显示成 9400） |
-| `ringdepth.zig` (443) | `ring-depth` | 硬件环 + SPSC lane + 投递队列深度与背压判定，源 `show queue`（容量未知不可判定的纪律来自本视图） |
-| `bpfstate.zig` (247) | `bpf-state` | **两条独立数据源分开定性**：内核侧 pinned map（`/sys/fs/bpf/...`，与 daemon 死活无关）+ daemon 遥测（`show info` 后端 / `show queue` 水位）；daemon 不可达时不得渲染成"环为空 / XSK 未工作" |
-| `ccstats.zig` (460) | `cc-stats` | `show pipeline`（TX buffer 生命周期）+ `show tx`（Lend 仲裁）；daemon 侧无 lend_hit/spill 计数，**零拷贝命中率一律标注不可计算**，禁止 0 值伪健康 |
+| `conn_stats.zig` (425) | `conn-stats` | 连接生命周期（alloc/close/destroy/live），源 `show pipeline`；golden 逐行锁定（曾因同一条 print 复用格式化缓冲把 1200 显示成 9400） |
+| `ring_depth.zig` (443) | `ring-depth` | 硬件环 + SPSC lane + 投递队列深度与背压判定，源 `show queue`（容量未知不可判定的纪律来自本视图） |
+| `bpf_state.zig` (247) | `bpf-state` | **两条独立数据源分开定性**：内核侧 pinned map（`/sys/fs/bpf/...`，与 daemon 死活无关）+ daemon 遥测（`show info` 后端 / `show queue` 水位）；daemon 不可达时不得渲染成"环为空 / XSK 未工作" |
+| `cc_stats.zig` (460) | `cc-stats` | `show pipeline`（TX buffer 生命周期）+ `show tx`（Lend 仲裁）；daemon 侧无 lend_hit/spill 计数，**零拷贝命中率一律标注不可计算**，禁止 0 值伪健康 |
 
 ### 工作流与工具视图
 

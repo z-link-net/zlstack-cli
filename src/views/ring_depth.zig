@@ -359,7 +359,7 @@ pub fn renderRingDepth(allocator: std.mem.Allocator, sock_path: []const u8, is_j
     out.print("\n", .{});
 }
 
-test "ringdepth: parseLanes 区分「没有 lane 数据」与「lane 深度为 0」" {
+test "ring_depth: parseLanes 区分「没有 lane 数据」与「lane 深度为 0」" {
     const testing = std.testing;
     const allocator = testing.allocator;
 
@@ -389,7 +389,7 @@ test "ringdepth: parseLanes 区分「没有 lane 数据」与「lane 深度为 0
     try testing.expectEqual(@as(?f64, null), zero.occupancyPct());
 }
 
-test "ringdepth: judgeHealth 与文本分支同一裁决，容量未知不算背压" {
+test "ring_depth: judgeHealth 与文本分支同一裁决，容量未知不算背压" {
     const testing = std.testing;
     defer thresholds.current = .{};
     const caps = common.RingCapacities{ .rx = 2048, .tx = 2048, .fill = 2048, .comp = 2048 };
@@ -416,7 +416,7 @@ test "ringdepth: judgeHealth 与文本分支同一裁决，容量未知不算背
     try testing.expectEqual(HealthStatus.unknown, dead.status);
 }
 
-test "ringdepth: 判定阈值随 thresholds 覆盖而移动" {
+test "ring_depth: 判定阈值随 thresholds 覆盖而移动" {
     const testing = std.testing;
     defer thresholds.current = .{};
 
@@ -434,7 +434,7 @@ test "ringdepth: 判定阈值随 thresholds 覆盖而移动" {
     try testing.expectEqualStrings(format.ansi(.green), lanePctColor(60.0));
 }
 
-test "ringdepth: capacity percentages require daemon capacity" {
+test "ring_depth: capacity percentages require daemon capacity" {
     const testing = std.testing;
 
     try testing.expectApproxEqAbs(@as(f64, 25.0), common.RingCapacities.pct(512, 2048.0).?, 0.001);
