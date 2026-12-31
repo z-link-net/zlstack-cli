@@ -219,7 +219,7 @@ pub fn renderBpfState(allocator: std.mem.Allocator, sock_path: []const u8, is_js
     out.print("\n", .{});
 }
 
-test "bpfstate: evaluateBpfHealth 覆盖四种 map 组合" {
+test "bpf_state: evaluateBpfHealth 覆盖四种 map 组合" {
     const testing = std.testing;
 
     const ok = [_]bool{ true, true, false, false };
@@ -238,7 +238,7 @@ test "bpfstate: evaluateBpfHealth 覆盖四种 map 组合" {
     try testing.expectEqual(BpfVerdict.maps_missing, evaluateBpfHealth(&[_]bool{}));
 }
 
-test "bpfstate: resolvePinDir 默认值与 env 覆盖" {
+test "bpf_state: resolvePinDir 默认值与 env 覆盖" {
     const testing = std.testing;
     // 未设置 env 时必须落在默认挂载点
     try testing.expectEqualStrings(DEFAULT_PIN_DIR, resolvePinDir());

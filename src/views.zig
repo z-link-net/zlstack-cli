@@ -14,12 +14,12 @@
 //!   - capacity.zig:  系统容量
 //!   - ss.zig:        Socket 统计
 //!   - diag.zig:      智能诊断
-//!   - connstats.zig: 连接统计
-//!   - ringdepth.zig: 环形缓冲区深度
-//!   - bpfstate.zig:  BPF/XDP 状态
-//!   - ccstats.zig:   拥塞控制统计
+//!   - conn_stats.zig: 连接统计
+//!   - ring_depth.zig: 环形缓冲区深度
+//!   - bpf_state.zig:  BPF/XDP 状态
+//!   - cc_stats.zig:   拥塞控制统计
 //!   - workers.zig:  Worker/Shard 分流均衡透视
-//!   - ioplane.zig:   IO 平面装配状态
+//!   - io_plane.zig:   IO 平面装配状态
 
 const std = @import("std");
 
@@ -70,15 +70,15 @@ pub const renderSs = @import("views/ss.zig").renderSs;
 pub const SsSelector = @import("views/ss.zig").SsSelector;
 pub const SsFilterError = @import("views/ss.zig").SsFilterError;
 pub const renderWorkers = @import("views/workers.zig").renderWorkers;
-pub const renderIoPlane = @import("views/ioplane.zig").renderIoPlane;
+pub const renderIoPlane = @import("views/io_plane.zig").renderIoPlane;
 pub const renderDoctor = @import("views/doctor.zig").renderDoctor;
 pub const runDiagLatency = @import("views/diag.zig").runDiagLatency;
 pub const runDiagDrop = @import("views/diag.zig").runDiagDrop;
 pub const runDiagCapacity = @import("views/diag.zig").runDiagCapacity;
-pub const renderConnStats = @import("views/connstats.zig").renderConnStats;
-pub const renderRingDepth = @import("views/ringdepth.zig").renderRingDepth;
-pub const renderBpfState = @import("views/bpfstate.zig").renderBpfState;
-pub const renderCcStats = @import("views/ccstats.zig").renderCcStats;
+pub const renderConnStats = @import("views/conn_stats.zig").renderConnStats;
+pub const renderRingDepth = @import("views/ring_depth.zig").renderRingDepth;
+pub const renderBpfState = @import("views/bpf_state.zig").renderBpfState;
+pub const renderCcStats = @import("views/cc_stats.zig").renderCcStats;
 
 // ── 单元测试（重新导出所有子模块以参与 zig build test）──
 test {
@@ -87,7 +87,7 @@ test {
     _ = @import("views/common_text.zig");
     _ = @import("views/diag.zig");
     _ = @import("views/nic.zig");
-    _ = @import("views/ringdepth.zig");
+    _ = @import("views/ring_depth.zig");
     _ = @import("views/top.zig");
     _ = @import("views/ss.zig");
     _ = @import("views/doctor.zig");
@@ -96,9 +96,9 @@ test {
     _ = @import("views/tx.zig");
     _ = @import("views/drop.zig");
     _ = @import("views/capacity.zig");
-    _ = @import("views/connstats.zig");
-    _ = @import("views/bpfstate.zig");
-    _ = @import("views/ccstats.zig");
+    _ = @import("views/conn_stats.zig");
+    _ = @import("views/bpf_state.zig");
+    _ = @import("views/cc_stats.zig");
     _ = @import("views/workers.zig");
-    _ = @import("views/ioplane.zig");
+    _ = @import("views/io_plane.zig");
 }

@@ -172,7 +172,7 @@ pub fn renderIoPlane(allocator: std.mem.Allocator, sock_path: []const u8, is_jso
     });
 }
 
-test "ioplane: parseIoPlane 跳过表头并按列解析" {
+test "io_plane: parseIoPlane 跳过表头并按列解析" {
     const testing = std.testing;
 
     const st = parseIoPlane(
@@ -192,7 +192,7 @@ test "ioplane: parseIoPlane 跳过表头并按列解析" {
     try testing.expectEqual(false, empty.parsed);
 }
 
-test "ioplane: 未装配状态必须产出问题项（不得伪健康）" {
+test "io_plane: 未装配状态必须产出问题项（不得伪健康）" {
     const testing = std.testing;
 
     const idle = IoPlaneState{
