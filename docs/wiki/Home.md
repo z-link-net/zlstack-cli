@@ -1,10 +1,10 @@
 # zlstack-cli Repo Wiki
 
-> 状态：CURRENT（2026-12-11 源码核查）。`src/` 47 个 `.zig`、14,784 行；顶层测试 177 项命名 + 2 项匿名（静态声明数）；本 Wiki 17 页（含本页、`_Sidebar`、`_Footer`）。
+> 状态：CURRENT（2026-12-31 源码核查）。`src/` 47 个 `.zig`、14,805 行；顶层测试 178 项命名 + 2 项匿名（静态声明数）；本 Wiki 17 页（含本页、`_Sidebar`、`_Footer`）。
 
 > zlstack 用户态网络栈的命令行运维与诊断工具 —— 仓库知识库（基准版本 v0.2.0）。
 
-> 目录级入口见 [docs/INDEX.md](../INDEX.md)；本页是 Wiki 首页。
+> 目录级入口见 [docs/index.md](../index.md)；本页是 Wiki 首页。
 
 **zlstack-cli** 通过管理 UDS（Unix Domain Socket）连接常驻运行的 `zlstackd`，以结构化文本与
 JSON 两种形式读取数据面性能数据（吞吐、时延分位数、丢包归因、容量、套接字表），
@@ -81,7 +81,7 @@ zig fmt --check src build.zig   # 格式门禁
 
 # 真实环境使用
 zlstack-cli top                 # 全景看板
-zlstack-cli -s /var/run/zlstack-mgmt.sock all   # 一键全量巡检
+zlstack-cli -s /var/run/zlstack-mgmt.sock all   # 全量巡检
 zlstack-cli stats | curl --data-binary @- http://pushgateway:9091/metrics/job/zlstack
 ```
 

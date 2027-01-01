@@ -56,7 +56,7 @@ argv
 视图层   ┌──────▼──────────────▼───────────────▼───────┐
         │ views.zig（re-export façade）                │
         │ views/common.zig（查询/健康度/JSON 信封/解析工具）│
-        │ views/<子命令>.zig ×18（各分类视图渲染）        │
+        │ views/<子命令>.zig ×25 文件（视图渲染 + 共享/工具） │
         └───────────────────────────────────────────────┘
 离线数据  shm_stats.zig（stats.bin 布局唯一副本）  dump_parser.zig（黑匣子）
         watch_diff.zig（--watch-diff 增量引擎，纯函数）

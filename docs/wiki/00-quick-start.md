@@ -63,7 +63,7 @@ zig build check-version      # build.zig.zon 与 src/version.zig 版本一致性
 ./zig-out/bin/zlstack-cli top --watch 5 --count 12  # 共 12 轮后退出
 ```
 
-### 3.3 一键全量巡检
+### 3.3 全量巡检
 
 ```bash
 ./zig-out/bin/zlstack-cli all                     # 自动遍历全部视图
