@@ -1,7 +1,8 @@
 # zlstack-cli
 
-> **完整文档**：[docs/INDEX.md](docs/INDEX.md) — 架构设计、子命令参考、JSON/退出码契约、
+> **完整文档**：[docs/index.md](docs/index.md) — 架构设计、子命令参考、JSON/退出码契约、
 > 真实输出样例、故障排查、开发指南与环境变量全表。
+> 架构图：[docs/archify/zlstack-cli-architecture.html](docs/archify/zlstack-cli-architecture.html)
 
 > 状态：CURRENT（2026-12-31 源码核查）。`src/` 47 个 `.zig`、14,805 行；顶层测试 178 项命名 + 2 项匿名
 >（静态声明数）；`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条；Wiki 17 页。视图模块文件名采用 snake_case（如 `bpf_state.zig`），`--output` 写文件使用 `O_NOFOLLOW` 防符号链接跟随。

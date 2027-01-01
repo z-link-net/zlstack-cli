@@ -1,5 +1,7 @@
 # zlstack-cli 文档索引 (docs/)
 
+> 架构图：[archify/zlstack-cli-architecture.html](archify/zlstack-cli-architecture.html)
+
 > **文档状态：CURRENT（基准版本 v0.2.0）**
 > 本目录是 `zlstack-cli` 仓库的知识库入口。内容以源码为唯一事实来源；
 > 与代码冲突时以代码为准，并回头修订文档。

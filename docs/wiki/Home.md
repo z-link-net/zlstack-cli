@@ -4,7 +4,7 @@
 
 > zlstack 用户态网络栈的命令行运维与诊断工具 —— 仓库知识库（基准版本 v0.2.0）。
 
-> 目录级入口见 [docs/INDEX.md](../INDEX.md)；本页是 Wiki 首页。
+> 目录级入口见 [docs/index.md](../index.md)；本页是 Wiki 首页。
 
 **zlstack-cli** 通过管理 UDS（Unix Domain Socket）连接常驻运行的 `zlstackd`，以结构化文本与
 JSON 两种形式读取数据面性能数据（吞吐、时延分位数、丢包归因、容量、套接字表），

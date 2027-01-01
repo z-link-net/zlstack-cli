@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "zlstack-cli 架构",
+    "locale": "zh-CN",
+    "output": "docs/archify/zlstack-cli-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/z-link-net/zlstack-cli",
+      "provider": "github",
+      "revision": "cc34194811eaa60f4ef324c167c882fd8fd18a6c"
+    },
+    "views": [
+      {
+        "id": "flow",
+        "label": "命令数据流",
+        "focus": [
+          "user",
+          "entry",
+          "views",
+          "client",
+          "daemon",
+          "output"
+        ],
+        "note": "一次运行的主数据流。"
+      },
+      {
+        "id": "support",
+        "label": "支撑层",
+        "focus": [
+          "entry",
+          "views",
+          "output",
+          "thresholds",
+          "abi"
+        ],
+        "note": "输出、阈值与 ABI 类型。"
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "运维用户",
+      "sublabel": "终端 / 脚本"
+    },
+    {
+      "id": "entry",
+      "type": "frontend",
+      "label": "入口与分发",
+      "sublabel": "main.zig · COMMANDS · watch",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 5
+        },
+        {
+          "path": "src/main.zig",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "UDS 客户端",
+      "sublabel": "client.zig",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "views",
+      "type": "backend",
+      "label": "视图层",
+      "sublabel": "views/*.zig ×25",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "type": "backend",
+      "label": "输出层",
+      "sublabel": "output.zig · format.zig",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "thresholds",
+      "type": "backend",
+      "label": "健康度 / 阈值",
+      "sublabel": "thresholds.zig",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "abi",
+      "type": "external",
+      "label": "ABI 管理类型",
+      "sublabel": "zlstack-abi mgmt_proto"
+    },
+    {
+      "id": "daemon",
+      "type": "external",
+      "label": "zlstackd 管理面",
+      "sublabel": "UDS /var/run/zlstack.sock"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "zlstack-cli 进程",
+      "wraps": [
+        "entry",
+        "client",
+        "views",
+        "output",
+        "thresholds",
+        "abi"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "外部",
+      "wraps": [
+        "user",
+        "daemon"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-entry",
+      "from": "user",
+      "to": "entry",
+      "label": "argv / -s / --watch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "entry-client",
+      "from": "entry",
+      "to": "client",
+      "label": "resolveSockPath / 查询",
+      "variant": "default"
+    },
+    {
+      "id": "client-daemon",
+      "from": "client",
+      "to": "daemon",
+      "label": "UDS 文本命令",
+      "variant": "emphasis"
+    },
+    {
+      "id": "entry-views",
+      "from": "entry",
+      "to": "views",
+      "label": "dispatchCommand",
+      "variant": "default"
+    },
+    {
+      "id": "views-client",
+      "from": "views",
+      "to": "client",
+      "label": "queryUds",
+      "variant": "default"
+    },
+    {
+      "id": "views-output",
+      "from": "views",
+      "to": "output",
+      "label": "渲染输出",
+      "variant": "default"
+    },
+    {
+      "id": "output-user",
+      "from": "output",
+      "to": "user",
+      "label": "stdout / stderr",
+      "variant": "default"
+    },
+    {
+      "id": "entry-thresholds",
+      "from": "entry",
+      "to": "thresholds",
+      "label": "阈值判定",
+      "variant": "default"
+    },
+    {
+      "id": "views-abi",
+      "from": "views",
+      "to": "abi",
+      "label": "管理协议类型",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "单线程 one-shot",
+      "items": [
+        "解析参数 → 连接 UDS → 拉取遥测 → 渲染 → 退出码",
+        "--watch 在同进程循环 dispatch",
+        "内存统一 c_allocator"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "输出与健康度",
+      "items": [
+        "output.zig 是唯一输出通道",
+        "thresholds.zig 定义健康判定阈值",
+        "退出码 0 / 2 / 3 区分全部成功 / 全部失败 / 部分降级"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "契约纪律",
+      "items": [
+        "COMMANDS 表是命令单一来源",
+        "入口层只在此取 abi.mgmt_proto 跨仓类型",
+        "-s 显式路径绝不回退"
+      ]
+    }
+  ]
+}
