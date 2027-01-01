@@ -81,7 +81,7 @@ zig fmt --check src build.zig   # 格式门禁
 
 # 真实环境使用
 zlstack-cli top                 # 全景看板
-zlstack-cli -s /var/run/zlstack-mgmt.sock all   # 一键全量巡检
+zlstack-cli -s /var/run/zlstack-mgmt.sock all   # 全量巡检
 zlstack-cli stats | curl --data-binary @- http://pushgateway:9091/metrics/job/zlstack
 ```
 

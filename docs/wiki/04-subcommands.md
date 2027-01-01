@@ -61,7 +61,7 @@ zlstack-cli [全局选项] <子命令> [参数...]
 | `workers` | `sw` | Worker/Shard 分流均衡透视（偏斜与空转判定） | `show workers` |
 | `io-plane` | — | IO 平面装配状态（队列 owner / flow-listener 路由 / `failure_reason`） | `show io-plane` |
 | `stats` | `metrics` | Prometheus OpenMetrics 标准时序导出；子参数 `--verify-shm`（与 `stats.bin` 交叉对账）、`--drift-tolerance <pct>`（默认 1.00%，非法值告警后按默认）；未知子参数判用法错误 4 | `show prometheus` |
-| `all` | — | 一键全量深度健康巡检（自动遍历全部视图；`all -j` 输出单文档 `data.views` 12 视图） | 上述全部（raw 映射 `show stats`） |
+| `all` | — | 全量健康巡检（自动遍历全部视图；`all -j` 输出单文档 `data.views` 12 视图） | 上述全部（raw 映射 `show stats`） |
 | `mirror` | — | 控制零拷贝报文镜像抓包（TAP 注入 / PCAP 滚动转储）；**当前为占位实现** | `mirror status\|on\|off` 控制协议 |
 | `dump-parse <file>` | — | 解析离线崩溃黑匣子 FlightLog；`--filter/--conn/--since/--until/--last/--limit`，对截断/尾部残片/读取上限显式告警 | 离线文件解析（无 daemon 交互） |
 
@@ -74,7 +74,7 @@ zlstack-cli [全局选项] <子命令> [参数...]
 | `bpf-state` | BPF/XDP map 挂载状态（`xdp_ports` / `xsks_map`） | `show info` |
 | `cc-stats` | 拥塞控制与 TX 引擎统计（ring 背压 / UMEM 水位仲裁） | `show tx` |
 
-### 场景化一键联合诊断工作流（workflow）
+### 场景化联合诊断工作流（workflow）
 
 | 子命令 | 定位场景 | 联合视图链 |
 |--------|----------|------------|
@@ -116,7 +116,7 @@ zlstack-cli top                          # 全景看板
 zlstack-cli top --watch 5 --count 12     # 每 5s 刷新、共 12 轮
 zlstack-cli top --watch 5 -j --watch-diff  # 只看动了的字段（含速率与丢包告警）
 zlstack-cli drop                         # 丢包归因诊断树
-zlstack-cli all                          # 一键全量巡检报告
+zlstack-cli all                          # 全量巡检报告
 zlstack-cli stats | curl --data-binary @- http://pushgateway:9091/metrics/job/zlstack
 zlstack-cli -s /var/run/zlstack-mgmt.sock ss --state ESTAB --sort sendq --limit 20
 zlstack-cli dump-parse /var/log/zlstack/crash_flight_recorder.dump --filter tcp_retrans_timeout

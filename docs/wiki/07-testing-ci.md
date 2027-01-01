@@ -112,7 +112,7 @@ thresholds 的容量未知不可判定；dump_parser 的参数解析与解码等
 - `scripts/mock_daemon.py`（600 行）：回放替身 daemon，环境变量场景开关见 §4。
 - `scripts/cli_e2e_mock.sh`（462 行）：断言主体，缺二进制自动 `zig build`。
 
-## 7. 本地一键跑全套
+## 7. 本地运行全套测试
 
 ```bash
 cd zlstack-cli
