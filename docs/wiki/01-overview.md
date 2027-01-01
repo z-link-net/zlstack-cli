@@ -2,8 +2,8 @@
 
 [← 返回 Wiki 首页](Home.md)
 
-> 状态：CURRENT（2026-12-11 源码核查）。规模：`src/` 47 个 `.zig`、14,784 行；
-> 顶层测试 177 项命名 + 2 项匿名（静态声明数）；`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条。
+> 状态：CURRENT（2026-12-31 源码核查）。规模：`src/` 47 个 `.zig`、14,805 行；
+> 顶层测试 178 项命名 + 2 项匿名（静态声明数）；`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条；视图文件已统一 snake_case。
 
 ## 1. 这是什么
 

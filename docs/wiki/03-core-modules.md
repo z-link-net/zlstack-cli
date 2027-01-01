@@ -90,7 +90,7 @@
 | `setFd` / `fd` / `isTty` | 数据通道管理；颜色自动探测以此 fd 为准 |
 | `writeRaw` / `print` / `err` / `writeErr` | 格式化出口；`print` 走数据通道，`err` 走诊断通道 |
 | `beginCapture` / `endCapture` | 内存捕获模式：支撑 `all -j` 聚合、`--watch-diff`、`--pager` 三个场景 |
-| `setAsciiMode` / `isAsciiMode` | `--ascii` 转码收口点：状态与绘制符号 `→ ↓ ✓ ✗ ⚠ ━ │ ├ └ ─ █ ░ Δ` 分别写成 ``-> v OK X ! = | + ` - # - D``；转码只在**输出唯一出口**发生，渲染逻辑与列宽计算不受影响，中文标签逐字节原样保留 |
+| `setAsciiMode` / `isAsciiMode` | `--ascii` 转码收口点：状态与绘制符号 `→ ↓ ✓ ✗ ⚠ ━ │ ├ └ ─ █ ░ Δ` 分别写成 ``-> v OK X ! = \| + ` - # - D``；转码只在**输出唯一出口**发生，渲染逻辑与列宽计算不受影响，中文标签逐字节原样保留 |
 | `quarantineStderr` / `restoreStderr` | 测试专用：负向用例真的会往 stderr 写告警，而 zig test runner 会把子进程 stderr 透出并追打 `failed command:`，把绿色门禁弄得满屏像挂了——负向用例必须配对隔离（详见 [07 测试](07-testing-ci.md)） |
 | `writeAllFd` | EINTR 重试、EAGAIN poll 等待（预算 2s）、EPIPE 等立即返回；必须先过 `errno()` 再把 rc 当已写字节数 |
 

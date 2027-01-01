@@ -5,7 +5,7 @@
 ## 1. 组织方式：façade + 拆分模块
 
 `src/views.zig` 是**纯 re-export 入口**（façade）：main.zig 通过 `views.renderTop(...)` 等
-访问所有视图函数，无需感知内部拆分。子模块位于 `src/views/`：
+访问所有视图函数，无需感知内部拆分。子模块位于 `src/views/`（共 25 个 `.zig`，含 `common*`/`json_envelope`/`view_format`/`query_transport`/`latency_*` 等共享与工具模块）：
 
 - `common.zig`（1647 行）—— 全部视图的共享层，视图模块开头普遍以
   `const queryUds = common.queryUds;` 的 re-export 别名方式使用；
